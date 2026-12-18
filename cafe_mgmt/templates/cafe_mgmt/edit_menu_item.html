@@ -1,0 +1,7 @@
+{% extends "cafe_mgmt/base.html" %}
+{% block title %}Edit menu item{% endblock %}
+{% block breadcrumb %}<a href="{% url 'cafe_mgmt:menu' %}">Menu</a> / Edit item{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">MENU EDITOR</p><h1>A little menu refresh<span class="heading-period">.</span></h1><p class="subheading">Make a change, keep the good stuff.</p></div></div>
+<section class="panel edit-form-panel"><form method="post" class="stack-form">{% csrf_token %}{% for field in form %}<label class="field-label">{{ field.label }}{% if field.field.required %}<span class="required">*</span>{% endif %}{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endfor %}<div class="form-actions"><a class="button button-quiet" href="{% url 'cafe_mgmt:menu' %}">Back to menu</a><button type="submit" class="button button-primary">Save changes <span>→</span></button></div></form></section>
+{% endblock %}

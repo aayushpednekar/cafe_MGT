@@ -1,0 +1,16 @@
+{% extends "cafe_mgmt/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">A LITTLE PERSPECTIVE</p><h1>Numbers worth knowing<span class="heading-period">.</span></h1><p class="subheading">A clear look at how the cafe is doing.</p></div><a class="button button-secondary" href="{% url 'cafe_mgmt:export_orders' %}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}">↓ Export CSV</a></div>
+<section class="panel report-filter"><form method="get" class="filter-row"><span class="filter-intro">SHOW ME</span><label class="date-field"><span>FROM</span><input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label><label class="date-field"><span>TO</span><input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label><button class="button button-primary" type="submit">Update report</button></form></section>
+<div class="report-stats">
+  <article class="report-stat"><span class="stat-caption">COMPLETED REVENUE</span><strong>₹{{ revenue|floatformat:2 }}</strong><small>{{ start|date:"M j" }} – {{ end|date:"M j, Y" }}</small></article>
+  <article class="report-stat"><span class="stat-caption">ORDERS PLACED</span><strong>{{ total_orders }}</strong><small>{{ completed_orders }} completed · excludes cancelled revenue</small></article>
+  <article class="report-stat"><span class="stat-caption">AVERAGE ORDER</span><strong>₹{{ average_order|floatformat:2 }}</strong><small>Per completed order</small></article>
+</div>
+<div class="dashboard-grid report-grid">
+  <section class="panel table-panel"><div class="panel-heading"><div><h2>Daily breakdown</h2><p>Completed sales by day</p></div></div>{% if daily_rows %}<div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>REVENUE</th></tr></thead><tbody>{% for day in daily_rows %}<tr><td>{{ day.date|date:"D, M j, Y" }}</td><td>{{ day.orders }}</td><td class="money">₹{{ day.revenue|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="small-empty">No completed sales in this date range.</div>{% endif %}</section>
+  <section class="panel popular-panel"><div class="panel-heading"><div><h2>Best sellers</h2><p>Items sold in this period</p></div><span class="panel-icon">♡</span></div>{% if top_items %}<div class="popular-list">{% for item in top_items %}<div class="popular-item"><span class="popular-rank">0{{ forloop.counter }}</span><span class="popular-name">{{ item.name }}</span><span class="popular-sold">{{ item.quantity_sold }} sold</span></div>{% endfor %}</div>{% else %}<div class="small-empty">Your best sellers will show up after your first completed sale.</div>{% endif %}</section>
+</div>
+{% endblock %}

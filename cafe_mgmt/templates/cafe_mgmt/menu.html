@@ -1,0 +1,22 @@
+{% extends "cafe_mgmt/base.html" %}
+{% block title %}Menu{% endblock %}
+{% block breadcrumb %}Menu{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">THE GOOD STUFF</p><h1>What's on the menu<span class="heading-period">.</span></h1><p class="subheading">A good menu is always a work in progress.</p></div><a href="{% url 'cafe_mgmt:pos' %}" class="button button-quiet">Open point of sale →</a></div>
+<div class="management-grid">
+  <section class="panel manage-form-panel"><div class="panel-heading"><div><h2>Add a menu favourite</h2><p>Give them something to come back for.</p></div><span class="panel-icon">＋</span></div>
+    <form method="post" class="stack-form">{% csrf_token %}<input type="hidden" name="action" value="item">
+      {% for field in item_form %}<label class="field-label">{{ field.label }}{% if field.field.required %}<span class="required">*</span>{% endif %}{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label>{% endfor %}
+      {% if item_form.non_field_errors %}<div class="field-error">{{ item_form.non_field_errors }}</div>{% endif %}
+      <button class="button button-primary" type="submit">Add to menu <span>→</span></button>
+    </form>
+  </section>
+  <section class="panel manage-form-panel category-form-panel"><div class="panel-heading"><div><h2>Make a new category</h2><p>Keep the menu easy to browse.</p></div><span class="panel-icon">☷</span></div>
+    <form method="post" class="stack-form">{% csrf_token %}<input type="hidden" name="action" value="category"><label class="field-label">CATEGORY NAME{{ category_form.name }}{% for error in category_form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</label><button class="button button-secondary" type="submit">Add category <span>＋</span></button></form>
+    <div class="category-list"><h3>YOUR CATEGORIES</h3>{% for category in categories %}<div><span>{{ category.name }}</span><small>{{ category.item_count }} item{{ category.item_count|pluralize }}</small></div>{% empty %}<p>No categories yet.</p>{% endfor %}</div>
+  </section>
+</div>
+<section class="panel table-panel menu-list-panel"><div class="panel-heading"><div><h2>Menu items</h2><p>{{ items|length }} item{{ items|length|pluralize }} across your menu</p></div></div>
+  {% if items %}<div class="table-wrap"><table><thead><tr><th>ITEM</th><th>CATEGORY</th><th>PRICE</th><th>STOCK LINK</th><th>AVAILABILITY</th><th></th></tr></thead><tbody>{% for item in items %}<tr><td><strong>{{ item.name }}</strong><small class="cell-sub">{{ item.description|default:"No description" }}</small></td><td>{{ item.category.name }}</td><td class="money">₹{{ item.price|floatformat:2 }}</td><td>{% if item.inventory_item %}{{ item.inventory_item.name }} <small class="muted">· {{ item.stock_usage }} {{ item.inventory_item.unit }}</small>{% else %}<span class="muted">Not tracked</span>{% endif %}</td><td><span class="badge {% if item.is_available %}badge-completed{% else %}badge-cancelled{% endif %}">{% if item.is_available %}Available{% else %}Hidden{% endif %}</span></td><td><div class="table-actions"><a class="text-link" href="{% url 'cafe_mgmt:edit_menu_item' item.id %}">Edit</a><form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="item_id" value="{{ item.id }}"><button type="submit" class="subtle-button">{% if item.is_available %}Hide{% else %}Show{% endif %}</button></form></div></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span>☕</span><strong>Make room for something delicious</strong><p>Add your first menu item above.</p></div>{% endif %}
+</section>
+{% endblock %}

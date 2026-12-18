@@ -1,0 +1,25 @@
+{% extends "cafe_mgmt/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block breadcrumb %}Orders{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">THE PASS</p><h1>Orders, coming right up<span class="heading-period">.</span></h1><p class="subheading">Keep an eye on every order from the first pour to the last bite.</p></div><a class="button button-primary" href="{% url 'cafe_mgmt:pos' %}"><span>＋</span> New order</a></div>
+<section class="panel order-panel">
+  <form class="filter-row" method="get">
+    <label class="search-box order-search"><span>⌕</span><input type="search" name="q" value="{{ search }}" placeholder="Search order, guest or item…"></label>
+    <select name="status" class="filter-select"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="button button-secondary" type="submit">Filter</button>
+    {% if search or selected_status %}<a class="text-link clear-filter" href="{% url 'cafe_mgmt:orders' %}">Clear</a>{% endif %}
+  </form>
+  {% if orders %}<div class="table-wrap"><table class="orders-table"><thead><tr><th>ORDER</th><th>GUEST / TYPE</th><th>ORDER DETAILS</th><th>PLACED</th><th>STATUS</th><th>TOTAL</th><th>NEXT STEP</th></tr></thead><tbody>
+    {% for order in orders %}<tr>
+      <td class="order-number">#{{ order.pk|stringformat:"05d" }}</td>
+      <td><strong>{{ order.customer_name|default:"Walk-in guest" }}</strong><small class="cell-sub">{{ order.get_order_type_display }}{% if order.table_number %} · Table {{ order.table_number }}{% endif %}</small></td>
+      <td><span class="order-items">{% for item in order.items.all %}{{ item.quantity }} × {{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span><small class="cell-sub">{{ order.get_payment_method_display }}</small></td>
+      <td>{{ order.created_at|date:"g:i A" }}<small class="cell-sub">{{ order.created_at|date:"M j" }}</small></td>
+      <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td><td class="money">₹{{ order.total|floatformat:2 }}</td>
+      <td>{% if order.status == "placed" or order.status == "preparing" or order.status == "ready" %}<form method="post" action="{% url 'cafe_mgmt:order_status' order.id %}" class="inline-action">{% csrf_token %}<input type="hidden" name="status" value="{% if order.status == 'placed' %}preparing{% elif order.status == 'preparing' %}ready{% else %}completed{% endif %}"><button type="submit" class="next-action">{% if order.status == "placed" %}Start prep{% elif order.status == "preparing" %}Mark ready{% else %}Complete{% endif %} →</button></form><form method="post" action="{% url 'cafe_mgmt:order_status' order.id %}" class="inline-action cancel-action" data-confirm="Cancel this order and return its ingredients to stock?">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button type="submit" aria-label="Cancel order">Cancel</button></form>{% else %}<span class="muted">{% if order.status == "cancelled" %}No action{% else %}All done ✓{% endif %}</span>{% endif %}</td>
+    </tr>{% endfor %}
+  </tbody></table></div><div class="table-foot">Showing {{ orders|length }} recent order{{ orders|length|pluralize }}</div>
+  {% else %}<div class="empty-state"><span>▤</span><strong>No orders found</strong><p>Try a different filter, or start a fresh order.</p><a href="{% url 'cafe_mgmt:pos' %}" class="text-link">Start an order →</a></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "cafe_mgmt/base.html" %}
+{% block title %}New order{% endblock %}
+{% block breadcrumb %}Point of sale{% endblock %}
+{% block head %}<meta name="pos-page" content="true"><meta name="tax-rate" content="{{ tax_rate }}">{% endblock %}
+{% block content %}
+<div class="page-heading compact-heading"><div><p class="eyebrow">POINT OF SALE</p><h1>Make it a good one<span class="heading-period">.</span></h1><p class="subheading">Choose a few favourites and we'll take it from here.</p></div><a href="{% url 'cafe_mgmt:orders' %}" class="button button-quiet">View orders <span>→</span></a></div>
+<div class="pos-layout">
+  <section class="pos-menu">
+    <div class="menu-toolbar"><label class="search-box"><span>⌕</span><input id="menu-search" type="search" placeholder="Find something delicious…" autocomplete="off"></label><div class="category-pills"><button class="category-pill selected" data-category-filter="all" type="button">Everything</button>{% for category in categories %}<button class="category-pill" data-category-filter="{{ category.id }}" type="button">{{ category.name }}</button>{% endfor %}</div></div>
+    {% if not items %}<div class="empty-state panel"><span>☕</span><strong>The menu is still brewing</strong><p>Add categories and items to get started.</p><a class="text-link" href="{% url 'cafe_mgmt:menu' %}">Set up your menu →</a></div>{% endif %}
+    {% for category in categories %}
+      {% with available_items=category.menu_items.all %}
+      <div class="pos-category" data-category="{{ category.id }}"><div class="category-title"><h2>{{ category.name }}</h2><span>{{ available_items|length }} items</span></div><div class="product-grid">
+        {% for item in available_items %}{% if item.is_available %}{% cycle 'art-coffee' 'art-pastry' 'art-tea' 'art-toast' as art_class %}{% cycle '☕' '🥐' '🍵' '🍰' as product_icon %}<button class="product-card" type="button" data-item-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}" data-category="{{ category.id }}" data-stock="{% if item.inventory_item %}{{ item.inventory_item.quantity }}{% else %}unlimited{% endif %}" data-usage="{{ item.stock_usage }}" data-unit="{% if item.inventory_item %}{{ item.inventory_item.unit }}{% endif %}">
+          <span class="product-art {{ art_class }}">{{ product_icon }}</span><span class="product-name">{{ item.name }}</span><span class="product-description">{{ item.description|default:item.category.name }}</span><span class="product-bottom"><strong>₹{{ item.price|floatformat:2 }}</strong><span class="add-dot">＋</span></span>
+        </button>{% endif %}{% endfor %}
+      </div></div>
+      {% endwith %}
+    {% endfor %}
+    <div class="no-search-results" id="no-search-results" hidden>No matches. Try a different search.</div>
+  </section>
+  <aside class="cart-panel">
+    <div class="cart-heading"><div><h2>Current order</h2><p>Good things take a little time</p></div><span class="cart-count" id="cart-count">0</span></div>
+    <div class="cart-lines" id="cart-lines"><div class="cart-empty"><span>🧺</span><strong>Nothing in the basket yet</strong><p>Tap a menu favourite to add it here.</p></div></div>
+    <div class="cart-details">
+      <label class="field-label">GUEST NAME <span class="optional">OPTIONAL</span><input type="text" name="customer_name" form="order-form" maxlength="100" placeholder="Who's this for?"></label>
+      <div class="form-row">
+        <label class="field-label">ORDER TYPE<select name="order_type" id="order-type" form="order-form"><option value="dine_in">Dine in</option><option value="takeaway">Takeaway</option></select></label>
+        <label class="field-label" id="table-field">TABLE<input type="text" name="table_number" id="table-number" form="order-form" maxlength="12" placeholder="e.g. 04"></label>
+      </div>
+      <label class="field-label">PAYMENT<select name="payment_method" form="order-form"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select></label>
+      <div class="totals"><div><span>Subtotal</span><span id="cart-subtotal">₹0.00</span></div><div><span>GST · {{ tax_rate }}%</span><span id="cart-tax">₹0.00</span></div><div class="grand-total"><strong>Total</strong><strong id="cart-total">₹0.00</strong></div></div>
+      <form method="post" id="order-form">{% csrf_token %}<input type="hidden" name="cart" id="cart-data"><button class="button button-primary checkout-button" type="submit" id="checkout-button" disabled>Place order <span>→</span></button></form>
+      <p class="secure-note">Tax calculated at {{ tax_rate }}% · Stock updates automatically</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

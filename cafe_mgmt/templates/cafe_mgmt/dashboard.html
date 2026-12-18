@@ -1,0 +1,45 @@
+{% extends "cafe_mgmt/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">{{ today|date:"l, F j" }}</p><h1>Your cafe, at a glance<span class="heading-period">.</span></h1><p class="subheading">A little overview of what's brewing today.</p></div>
+  <a class="button button-primary" href="{% url 'cafe_mgmt:pos' %}"><span>＋</span> Start an order</a>
+</div>
+<div class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-green">↗</span><span class="stat-caption">TODAY'S REVENUE</span></div><div class="stat-value">₹{{ today_revenue|floatformat:2 }}</div><div class="stat-foot"><span class="stat-note">Completed orders</span></div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-peach">▤</span><span class="stat-caption">ORDERS TODAY</span></div><div class="stat-value">{{ today_orders }}</div><div class="stat-foot"><span class="stat-note">Including in progress</span></div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-blue">◷</span><span class="stat-caption">IN THE KITCHEN</span></div><div class="stat-value">{{ active_orders }}</div><div class="stat-foot"><span class="stat-note">Awaiting completion</span></div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon icon-lilac">☕</span><span class="stat-caption">MENU ITEMS</span></div><div class="stat-value">{{ menu_count }}</div><div class="stat-foot"><span class="stat-note">Available to order</span></div></article>
+</div>
+<div class="dashboard-grid">
+  <section class="panel sales-panel">
+    <div class="panel-heading"><div><h2>Sales this week</h2><p>Completed orders · INR</p></div><span class="panel-icon">↗</span></div>
+    <div class="chart-summary"><strong>₹{{ today_revenue|floatformat:2 }}</strong><span>today</span></div>
+    <div class="bar-chart" aria-label="Completed sales for the last seven days">
+      {% for day in daily_sales %}<div class="bar-column"><div class="bar-value">₹{{ day.total|floatformat:0 }}</div><div class="bar-track"><div class="bar-fill {% if day.date == today|date:'Y-m-d' %}bar-today{% endif %}" style="height:{{ day.height }}%"></div></div><span>{{ day.label }}</span></div>{% endfor %}
+    </div>
+  </section>
+  <section class="panel quick-panel">
+    <div class="panel-heading"><div><h2>Quick actions</h2><p>Keep the day moving</p></div><span class="panel-icon">✳</span></div>
+    <a class="quick-link" href="{% url 'cafe_mgmt:pos' %}"><span class="quick-mark mark-orange">＋</span><span><strong>Take an order</strong><small>Open the point of sale</small></span><b>→</b></a>
+    <a class="quick-link" href="{% url 'cafe_mgmt:inventory' %}"><span class="quick-mark mark-green">▦</span><span><strong>Check stock</strong><small>{{ low_stock|length }} items need attention</small></span><b>→</b></a>
+    <a class="quick-link" href="{% url 'cafe_mgmt:reports' %}"><span class="quick-mark mark-blue">↗</span><span><strong>View reports</strong><small>See how the cafe is doing</small></span><b>→</b></a>
+  </section>
+</div>
+<div class="lower-grid">
+  <section class="panel table-panel">
+    <div class="panel-heading"><div><h2>Recent orders</h2><p>Latest activity from your cafe</p></div><a class="text-link" href="{% url 'cafe_mgmt:orders' %}">All orders <span>→</span></a></div>
+    {% if recent_orders %}
+    <div class="table-wrap"><table><thead><tr><th>ORDER</th><th>GUEST</th><th>ITEMS</th><th>TIME</th><th>STATUS</th><th>TOTAL</th></tr></thead><tbody>
+      {% for order in recent_orders %}<tr><td class="order-number">#{{ order.pk|stringformat:"05d" }}</td><td>{{ order.customer_name|default:"Walk-in" }}</td><td>{{ order.items.count }} item{{ order.items.count|pluralize }}</td><td>{{ order.created_at|date:"g:i A" }}</td><td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td><td class="money">₹{{ order.total|floatformat:2 }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="empty-state"><span>☕</span><strong>Your first order is waiting</strong><p>Orders will show up here as they come in.</p><a href="{% url 'cafe_mgmt:pos' %}" class="text-link">Create an order →</a></div>{% endif %}
+  </section>
+  <section class="panel popular-panel">
+    <div class="panel-heading"><div><h2>Popular today</h2><p>Customer favourites</p></div><span class="panel-icon">♡</span></div>
+    {% if top_items %}<div class="popular-list">{% for item in top_items %}<div class="popular-item"><span class="popular-rank">0{{ forloop.counter }}</span><span class="popular-name">{{ item.name }}</span><span class="popular-sold">{{ item.sold }} sold</span></div>{% endfor %}</div>{% else %}<div class="small-empty">Your top sellers will appear here after today's completed orders.</div>{% endif %}
+    {% if low_stock %}<div class="stock-alert"><span>!</span><div><strong>Stock running low</strong><small>{% for item in low_stock|slice:":2" %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if low_stock|length > 2 %} +{{ low_stock|length|add:"-2" }} more{% endif %}</small></div><a href="{% url 'cafe_mgmt:inventory' %}">→</a></div>{% endif %}
+  </section>
+</div>
+{% endblock %}
